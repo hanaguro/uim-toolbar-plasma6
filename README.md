@@ -1,0 +1,305 @@
+# uim-toolbar-plasma6
+
+KDE Plasma 6 用の UIM ツールバーアプレット（Plasmoid）です。
+LXQt パネル用 `uim-toolbar-qt6-lxqtwidget` と同じ UIM の状態表示・
+入力切替を、Plasma のパネルで使えるようにしたものです。
+
+> **動作確認について**
+> このソースは、この環境（この VM）ではビルド・動作確認していません。
+> このマシンには Plasma 6 / libuim の開発環境がなく、参照元の
+> リポジトリのビルドスクリプトもここでは実行していません。
+>
+> 0.2.2 は 2026-12-02 にユーザーの Plasma 6 マシンで動作確認済みです。
+> パネルに「A」「R」の状態ボタンが表示され、uim-helper-server と
+> つながって入力メソッドの一覧が届いています。ポップアップからの
+> 切り替えと、入力中の状態変化はまだ確認できていません。
+
+## 修正履歴
+
+- 0.2.9: uim-pref の「適用」ではパネルのボタンが変わらない
+  問題に対応。「OK」は設定変更の通知 (custom_reload_notify)
+  を送るが、「適用」は送らない (あるいはファイル書き込みより
+  先に送る) ため、通知だけに頼ると「適用」が拾えなかった。
+  設定ファイル (`~/.uim.d/customs/custom-toolbar.scm`) 自体も
+  QFileSystemWatcher で監視し、変われば読み直すようにした。
+- 0.2.8: パネル末尾のツールボタン (切替 / 設定 / 辞書 / 入力
+  パッド / 手書き入力パッド / ヘルプ) を、uim-pref の
+  「ツールバー」→「ボタン」のチェックに連動させた
+  (uim-toolbar-qt5 と同じ動き)。`~/.uim.d/customs/custom-toolbar.scm`
+  の `toolbar-show-*-button?` を読み、uim-pref で変えると
+  再起動なしで反映される (custom_reload_notify)。
+  アプレット独自の設定 (showPreferences) は廃止し、設定画面
+  (configGeneral.qml / main.xml) も削除した。手書き入力パッド
+  (uim-tomoe-gtk) のボタンも追加。
+  (libuim の custom API ではなく設定ファイルのテキストを直接
+  読んでいるため、`~/.uim` に直接書いた値は拾えない)
+- 0.2.7: ポップアップ下部の操作ボタン (切替 / Preference /
+  辞書 / 文字パレット / ヘルプ) を削除。ポップアップ下部が
+  パネルに隠れて見えないことがあり、設定はパネルの歯車ボタン、
+  入力メソッドの切替は一覧そのものでまかなえるため。
+  使わなくなった設定項目 (showSwitcher / showDictionary /
+  showInputPad / showHelp) も削除し、showPreferences は
+  パネルの歯車ボタンの表示切替として残した。
+- 0.2.6: パネル右端に UIM の設定を開くボタン (歯車アイコン) を
+  追加。uim-toolbar-qt5 の右端のボタンに相当し、ポップアップを
+  開かずに uim-pref-qt6 を直接起動する。表示は設定の
+  showPreferences と uim-pref-qt6 の有無に従う。
+- 0.2.5: パネル末尾の「一覧」ボタンを削除。各 branch は自分の
+  ボタンから開け、操作ボタン (切替 / 設定 / 辞書など) も
+  どのポップアップにも出るため、全 branch 一覧は不要だった。
+- 0.2.4: 0.2.3 の「branch ボタンを押すと次の leaf に進む」を
+  やめた。ボタンを押すとその branch だけの選択ポップアップが
+  開く (例: ▽ は入力メソッド一覧、あ は入力モード一覧)。
+  押すたびに勝手に切り替わることはない。全 branch の一覧は
+  末尾の「一覧」ボタンで開く。UimHelper.cycleBranch は削除。
+  スクロール (0.2.3) はそのまま。
+- 0.2.3: ポップアップの一覧を ScrollView に入れ、長い入力メソッド
+  一覧をマウスホイールと下 / 上キーでスクロールできるようにした
+  (高さは内容に合わせ、16 gridUnit で頭打ち)。
+  パネルの branch ボタンはクリックで次の leaf に進むようにした
+  (UimHelper.cycleBranch を追加。例: あ → A → カ)。
+  一覧ポップアップを開くのは末尾の ▼ ボタン (と未接続時の
+  "?" / "UIM" ボタン)。
+- 0.2.2: compactRepresentation / fullRepresentation を別ファイルから
+  main.qml に直書きし、UimHelper の id を同じファイル内で直接参照
+  するようにした。0.2.1 の `plasmoid.rootItem.helper` 経由の取得も
+  含め、別ファイルへのプロパティ渡しでは helper が null になり、
+  「Not connected」のまま Socket: / エラーの行が出ないことが
+  あったため。C++ 側は変更なし。CompactRepresentation.qml /
+  FullRepresentation.qml は削除。
+- 0.2.1: CompactRepresentation / FullRepresentation (別ファイル) が
+  main.qml の UimHelper をプロパティで受け取る書き方をやめ、
+  `plasmoid.rootItem.helper` から取るようにした (渡した値が届く
+  場合はそれを使う)。Plasma 6 では別ファイルの representation に
+  id を渡すと binding が届かず、つながっているのに「?」と
+  「UIM」が並んで出ることがあるため。パネルの状態ボタンと
+  ポップアップの状態メッセージも1つにまとめ、矛盾した表示が
+  出ないようにした。`preferredRepresentation: compactRepresentation`
+  を追加し、パネルでは常にコンパクト表示にする。
+- 0.2.0: 接続方法を libuim の `uim_helper_init_client_fd()` から
+  `QLocalSocket` に変更。ソケットの候補を複数試す
+  （libuim の計算する場所、`/run/user/<uid>/uim/socket/uim-helper`、
+  `$XDG_RUNTIME_DIR/uim/socket/uim-helper`、`~/.uim.d/socket/uim-helper`）。
+  試したソケットの場所とエラーをポップアップに表示するようにした。
+  つながっているのに一覧が空の場合は、その理由
+  （UIM を使うアプリにフォーカスするまで状態は届かない）も出す。
+  （0.2.0 の初版は `uimhelper.h` で `QLocalSocket` を前方宣言
+  だけにしていたため moc が `LocalSocketError` を解決できず
+  ビルドエラーになった。`#include <QLocalSocket>` に修正済み）
+- 0.1.1: `CompactRepresentation.qml` の `ToolTip.text` /
+  `ToolTip.visible` を削除（`QtQuick.Controls` の import が
+  ないため「Non-existent attached object」で読み込めなかった）。
+  ツールチップは `main.qml` の `PlasmoidItem` が出すものだけに
+  した。あわせてポップアップ下部のボタンを `ToolButton` から
+  `Button` に変更（`display: ToolButton.TextBesideIcon` の
+  指定も読み込み失敗の原因になりうるため）。
+
+## 「Not connected」と出る場合の確認
+
+サーバのプロセスが動いていても、ソケットの場所が食い違うと
+つながりません。サーバは `$XDG_RUNTIME_DIR/uim/socket/uim-helper`
+で待つのが普通ですが、plasmashell の `XDG_RUNTIME_DIR` が
+サーバと違う場合があります。まず次を確認してください：
+
+```sh
+ls -l /run/user/"$(id -u)"/uim/socket/
+ls -l ~/.uim.d/socket/ 2>/dev/null
+echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR"
+```
+
+ソケットファイル（`uim-helper`）が `/run/user/<uid>/uim/socket/` に
+あれば、サーバはそこで待っています。ポップアップに表示される
+「Socket: ...」と比べて、違う場所を見に行っていないか確認してください。
+
+plasmashell が見ている環境変数は、次でも確認できます：
+
+```sh
+tr '\0' '\n' < /proc/"$(pgrep -x plasmashell | head -1)"/environ \
+  | grep -E '^(XDG_RUNTIME_DIR|HOME|USER)='
+```
+
+また、`uim-toolbar-qt6`（単体のツールバー）を起動して状態が
+出るかどうかも切り分けになります。出るなら UIM 側は動いており、
+アプレットの接続だけが問題です。出ないなら、UIM を使うアプリに
+フォーカスしてからもう一度試してください。サーバは状態を
+持たないので、UIM の入力コンテキストがあるアプリにフォーカス
+するまで一覧は届きません。
+
+## 再インストール（更新時）
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INSTALL_PREFIX=/usr   # /usr に入れた場合
+cmake --build build -j"$(nproc)"
+sudo cmake --install build
+systemctl --user restart plasma-plasmashell
+```
+
+`~/.local` と `/usr` の両方に入っていると、`~/.local` の方が
+優先されて古い方が使われます。どちらか一方だけにしてください：
+
+```sh
+ls ~/.local/share/plasma/plasmoids/io.github.hanaguro.uimtoolbar
+ls /usr/share/plasma/plasmoids/io.github.hanaguro.uimtoolbar
+```
+
+## できること
+
+- パネルに現在の入力メソッド / 入力モードを表示する
+  （アイコンが見つかれば uim のアイコン、なければ「あ」「A」などの文字）
+- クリックで開くポップアップから、入力メソッドや入力モードを切り替える
+- パネル末尾のツールボタンから、入力切替・設定・辞書・文字パレット・
+  手書き入力パッド・ヘルプを起動する。表示は uim-pref の
+  「ツールバー」→「ボタン」のチェックに連動する
+  (uim-toolbar-qt5 と同じ)
+
+## 必要なもの
+
+- KDE Plasma 6、Qt 6.5 以上
+- KDE Frameworks 6 の開発ファイル（Extra CMake Modules、Plasma Framework）
+- UIM 本体と開発ファイル（`libuim-dev` など、`pkg-config uim` が使えること）
+- UIM のヘルパーアプリ（`uim-im-switcher-qt6`、`uim-pref-qt6`、
+  `uim-chardict-qt6` など。入っていないボタンは自動で隠れます）
+- UIM が実際に動いているセッション
+  （`GTK_IM_MODULE=uim`、`QT_IM_MODULE=uim`、`XMODIFIERS=@im=uim` など。
+  `uim-helper-server` は、通常は UIM を使うアプリが起動すると
+  自動で立ち上がります）
+
+Debian / Ubuntu 系の例：
+
+```sh
+sudo apt install cmake extra-cmake-modules \
+  plasma-framework-dev qt6-base-dev qt6-declarative-dev \
+  libuim-dev uim-qt6
+```
+
+ディストリビューションでパッケージ名が違う場合は、読み替えてください。
+
+## ビルドとインストール
+
+```sh
+git clone <このリポジトリ>
+cd uim-toolbar-plasma6
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INSTALL_PREFIX="$HOME/.local"
+cmake --build build -j"$(nproc)"
+cmake --install build
+```
+
+システム全体に入れる場合は `-DCMAKE_INSTALL_PREFIX=/usr` で、
+`cmake --install build` を `sudo` で実行してください。
+
+インストール後、Plasma を再起動します：
+
+```sh
+systemctl --user restart plasma-plasmashell
+```
+
+## パネルへの追加とテスト
+
+- パネルを右クリック → 「ウィジェットを追加」→ 「UIM Toolbar」を追加
+- インストールせずに試す場合（C++ プラグインのインストール後）：
+
+```sh
+plasmoidviewer -a io.github.hanaguro.uimtoolbar
+```
+
+QML だけを直した場合は、再インストールなしで `plasmoidviewer` で
+確認できます。C++ を直した場合は再ビルド・再インストールが必要です。
+
+## 使い方
+
+- パネルの表示をクリックするとポップアップが開きます。
+  一覧から入力メソッド / 入力モードを選ぶと切り替わります。
+- ポップアップが開かない、または「?」や
+  「Not connected to uim-helper-server」と出る場合は、まず
+  UIM 自体が動いているか確認してください：
+
+```sh
+ps aux | grep uim-helper-server
+uim-toolbar-qt6   # 別ウィンドウでツールバーが出れば UIM 側は動いている
+```
+
+`uim-toolbar-qt6` でも表示が出ない場合は、アプレットの問題ではなく
+UIM 側の設定（環境変数や入力メソッドの有効化）を確認してください。
+
+## LXQt 版との違い
+
+|  | LXQt 版 | Plasma 版（これ） |
+| --- | --- | --- |
+| パネルへの組み込み | LXQt パネルプラグイン（`ILXQtPanelPlugin`） | Plasma 6 Plasmoid（`PlasmoidItem` + `metadata.json`） |
+| 表示 | `QUimHelperToolbar`（QWidget）をそのまま埋め込む | QML で描画する。QWidget は使わない（Plasma 6 には QtWidgets のアプレットがないため） |
+| UIM との通信 | `UimStateIndicator` が `uim-helper-server` と話す | 同じプロトコルを C++ の `UimHelper`（`QML_ELEMENT`）で実装し、QML に状態を渡す |
+| 実行ボタン | `uim-im-switcher-qt6` など。表示は uim の Scheme 変数 `toolbar-show-*-button?` で決まる | 同じコマンドを起動する。表示も同じ Scheme 変数 (`~/.uim.d/customs/custom-toolbar.scm`) で決まる |
+| ビルド時の uim | `extern/uim` サブモジュールをコピーして `autogen.sh` / `configure` を実行する | 不要。インストール済み libuim（`pkg-config uim`）にリンクするだけ |
+
+通信の中身は LXQt 版と同じです：
+
+- アプレットは `uim-helper-server` の Unix ドメインソケットに
+  `QLocalSocket` で接続する（libuim のヘルパークライアントは
+  使わない。プロセス全体で1つの静的な fd を持つため、
+  plasmashell のような共有プロセスでは脆いため）
+- サーバから `prop_list_update` が届くと、`branch` / `leaf` の
+  一覧（アイコン名・ラベル・ツールチップ・コマンド・選択状態）を
+  解析して表示を更新する
+- 項目を選ぶと `prop_activate\n<command>\n` を送り返す
+- `custom_reload_notify` が届くと設定を読み込み直す
+
+なおサーバは状態を持たないメッセージバスです。一覧が届くのは、
+UIM を使っているアプリ（uim-xim や Qt/GTK インプットモジュールが
+動くアプリ）にフォーカスしているときだけです。つながって
+いても一覧が空の場合は、まず UIM を使うアプリの入力欄を
+クリックしてみてください。
+
+## ファイル構成
+
+```text
+uim-toolbar-plasma6/
+├── CMakeLists.txt                  ビルドとインストール
+├── README.md                       このファイル
+├── src/
+│   ├── uimhelper.h                 UIM と話す C++ モデル
+│   └── uimhelper.cpp
+└── package/
+    ├── metadata.json               アプレットの ID・名前・バージョン
+    └── contents/
+        └── ui/
+            └── main.qml            ルート (PlasmoidItem。パネル表示と
+                                    ポップアップもこのファイルに直書き)
+```
+
+## 制限と既知の注意点
+
+- **この VM では未ビルド・未検証です。** 上の注意を参照してください。
+  0.2.2 はユーザーの Plasma 6 マシンで接続と一覧表示まで確認済みですが、
+  ポップアップからの切り替えはまだ確認できていません。
+  特にツールボタンの表示 (uim-pref の設定ファイル読み取り) は
+  実機での確認が必要です。
+- UIM 側は接続を1つしか持たない設計（上流と同じ）です。
+  パネルに同じアプレットを2つ置くと、後から作られた方が
+  接続を握ります。1つだけ置いて使ってください。
+- アイコンは、インストール済み uim の pixmaps
+  （`/usr/share/uim/pixmaps` など）から探します。見つからない
+  場合は文字表示になります。暗い背景用の `_dark_background.png`
+  は、アプリケーションパレットの明るさで近似して選びます。
+- 辞書ボタンは上流と同じ `uim-dict-gtk3` を起動します。
+  手書きパッド（`uim-tomoe-gtk`）のボタンも、uim-pref で
+  「手書き入力パッド」にチェックすればパネルに出ます。
+- Wayland では、UIM の Qt / GTK インプットモジュールが
+  動いているアプリでは状態表示・切替が使えますが、X11 と
+  同じ挙動になる保証はありません。X11 セッションでの利用が確実です。
+- C++ 側でクラッシュすると `plasmashell` ごと落ちます。
+  まずは `plasmoidviewer` で試すことをおすすめします。
+
+## ライセンスと出典
+
+- このアプレットの新規コード：GPL-2.0-or-later
+  （各ファイル先頭の SPDX 表示を参照）
+- 参考にしたもの：
+  - LXQt 版 `uim-toolbar-qt6-lxqtwidget`
+    （https://github.com/hanaguro/uim-toolbar-qt6-lxqtwidget）
+  - uim プロジェクト（https://github.com/uim/uim）の
+    ヘルパープロトコルとツールバー（`common-quimhelpertoolbar` /
+    `common-uimstateindicator` の考え方）
+- uim 本体のライセンスは BSD 系です。uim のソースを
+  コピーしたものはこのリポジトリには含んでいません。
