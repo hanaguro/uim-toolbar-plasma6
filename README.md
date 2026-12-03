@@ -16,6 +16,13 @@ LXQt パネル用 `uim-toolbar-qt6-lxqtwidget` と同じ UIM の状態表示・
 
 ## 修正履歴
 
+- 0.2.10: アンインストール用のターゲットを追加
+  (`cmake --build build --target uninstall`、/usr に入れた
+  場合は sudo)。CMake に uninstall は標準で無いため、
+  install_manifest.txt を読んで消すスクリプト
+  (cmake_uninstall.cmake.in) を用意した。
+  なおビルド成果物の掃除 (clean) はもともと CMake 標準で
+  あり、CMakeLists.txt の修正は不要。
 - 0.2.9: uim-pref の「適用」ではパネルのボタンが変わらない
   問題に対応。「OK」は設定変更の通知 (custom_reload_notify)
   を送るが、「適用」は送らない (あるいはファイル書き込みより
@@ -142,6 +149,29 @@ systemctl --user restart plasma-plasmashell
 ls ~/.local/share/plasma/plasmoids/io.github.hanaguro.uimtoolbar
 ls /usr/share/plasma/plasmoids/io.github.hanaguro.uimtoolbar
 ```
+
+## ビルドの掃除とアンインストール
+
+ビルド成果物の掃除は CMake 標準の機能で、CMakeLists.txt の
+修正は要りません：
+
+```sh
+cmake --build build --target clean   # コンパイル済みファイルを消す
+                                     # (build ディレクトリと設定は残る)
+rm -rf build                         # 全部消す (再ビルド時は cmake からやり直し)
+```
+
+インストール済みファイル (`/usr/share/plasma/plasmoids/...` など)
+の削除は、CMake に標準の方法が無いため 0.2.10 で uninstall
+ターゲットを追加しました：
+
+```sh
+sudo cmake --build build --target uninstall
+```
+
+`install_manifest.txt` (build ディレクトリ内) を読んで消すので、
+build ディレクトリを消してしまうと使えなくなります。
+その場合はインストール先のディレクトリを手で消してください。
 
 ## できること
 

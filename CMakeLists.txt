@@ -8,7 +8,7 @@
 # uim のソースツリーは不要で、インストール済みの libuim にリンクします。
 
 cmake_minimum_required(VERSION 3.20)
-project(uim-toolbar-plasma6 VERSION 0.2.9 LANGUAGES CXX)
+project(uim-toolbar-plasma6 VERSION 0.2.10 LANGUAGES CXX)
 
 set(PROJECT_ID "io.github.hanaguro.uimtoolbar")
 set(QML_URI "io.github.hanaguro.uimtoolbar")
@@ -67,3 +67,17 @@ ecm_finalize_qml_module(uimtoolbar)
 install(DIRECTORY package/
     DESTINATION ${KDE_INSTALL_DATADIR}/plasma/plasmoids/${PROJECT_ID}
 )
+
+# ---------------------------------------------------------------------------
+# アンインストール: cmake --build build --target uninstall
+# (CMake に uninstall は標準で無いので、install_manifest.txt を読む
+# スクリプトを用意する。/usr に入れた場合は sudo で実行すること)
+# ---------------------------------------------------------------------------
+if(NOT TARGET uninstall)
+    configure_file(
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake_uninstall.cmake.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/cmake_uninstall.cmake"
+        @ONLY)
+    add_custom_target(uninstall
+        COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_BINARY_DIR}/cmake_uninstall.cmake)
+endif()
