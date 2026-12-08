@@ -1,0 +1,70 @@
+# uim-toolbar-plasma6.qdocconf -- qdoc6 の設定ファイル
+#
+# 使い方 (qdoc6 が入っている場合):
+#
+#   qdoc6 uim-toolbar-plasma6.qdocconf
+#
+# ドキュメントは docs/qdoc/ に HTML で作られる。開くには:
+#
+#   xdg-open docs/qdoc/index.html
+#
+# qdoc6 は Qt 6 の Qt Tools (qttools) に含まれる。Plamo Linux で
+# Qt 6 の開発環境を入れていれば一緒に入っているはずだが、なければ
+# Qt 6 のツール一式を入れること。qdoc6 があるかは
+# `which qdoc6` / `qdoc6 --version` で確認できる。
+# なお qdoc は C++ の解析に libclang を使う。qdoc6 が
+# libclang の不足で動かない場合は clang を入れること。
+
+# プロジェクト名と説明 (ドキュメントの表題に出る)
+project = uim-toolbar-plasma6
+description = KDE Plasma 6 用 UIM ツールバーアプレット
+version = 0.2.16
+
+# ソースとヘッダのある場所 (このファイルからの相対パス)
+sourcedirs = src
+headerdirs = src
+
+# 処理するファイルの種類
+headers.fileextensions = "*.h"
+sources.fileextensions = "*.cpp"
+
+# 出力 (HTML)。qdoc は実行のたびに出力先を作り直すので、
+# Doxygen の出力 (docs/html) とは別にする。
+outputdir = docs/qdoc
+outputformats = HTML
+
+# ドキュメントは宣言のあるヘッダー (src/uimhelper.h) に書いてある
+# ので、ヘッダーのコメントも読むようにする。これが無いと qdoc は
+# ヘッダーのコメントを無視し、プロパティが「Undocumented property」
+# と警告される (既定では .cpp のコメントだけを読む)。
+documentationinheaders = true
+
+# Qt のヘッダーディレクトリ。Plamo Linux では /usr/include/qt6。
+# qdoc は $QT_INSTALL_HEADERS を自動では展開しないので、ここで
+# 定義する。Qt が別の場所にある場合はこのパスを書き換えること
+# (場所は `qmake6 -query QT_INSTALL_HEADERS` で確認できる)。
+QT_INSTALL_HEADERS = /usr/include/qt6
+
+# C++ の解析 (Clang) に渡すインクルードパス。指定しないと
+# Qt や libuim のヘッダーが見つからず、qdoc が
+# "No include paths provided" と警告して解析が不完全になる。
+# /usr/include は libuim (uim/uim.h) のため。src は
+# #include "uimhelper.h" と moduleheader のため。
+includepaths = $QT_INSTALL_HEADERS
+includepaths += $QT_INSTALL_HEADERS/QtCore
+includepaths += $QT_INSTALL_HEADERS/QtGui
+includepaths += $QT_INSTALL_HEADERS/QtQml
+includepaths += /usr/include
+includepaths += src
+
+# モジュールヘッダー。既定では project 名と同じ名前のヘッダーを
+# 探すが、このプロジェクトにはそれが無いので、唯一の公開ヘッダー
+# である uimhelper.h を指定する。これが無いと qdoc は
+# "Could not find the module header" と警告して headerdirs から
+# 人工的なモジュールヘッダーを作る (害はないが、この指定で消える)。
+moduleheader = uimhelper.h
+
+# Qt の型 (QObject, QString など) へのリンクを有効にするには、
+# Qt のドキュメント (qt.index) が入っている場合に次の行を有効にする。
+# 入っていなければ外したままでよい (リンクが張られないだけ)。
+#depends = QtCore QtGui QtQml

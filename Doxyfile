@@ -1,0 +1,60 @@
+# Doxyfile -- Doxygen の設定ファイル (uim-toolbar-plasma6)
+#
+# 使い方 (doxygen が入っている場合。Debian/Ubuntu 系なら
+# `sudo apt install doxygen` で入る):
+#
+#   doxygen Doxyfile
+#
+# src/ の Doxygen 形式コメント (/** ... */) から HTML の
+# ドキュメントを docs/html/ に作る。ブラウザで開くには:
+#
+#   xdg-open docs/html/index.html
+#
+# C++ のドキュメント用コメントは、Qt でも広く使われている
+# Doxygen 形式で書いてある (/** ... */ に \brief / \param /
+# \return など)。Qt 自身のドキュメントは qdoc という専用ツールで
+# 作られているが、Qt/C++ の一般的なプロジェクトでは Doxygen が
+# 標準で、Qt Creator もこの形式を理解する。
+# QML (main.qml) は Doxygen の対象外にしてある。Plasmoid の
+# QML に qdoc の設定を入れるのは一般的でないため、QML 側は
+# 日本語の詳しいコメントをそのまま残してある。
+
+# プロジェクト名とバージョン (ドキュメントの表題に出る)
+PROJECT_NAME           = "uim-toolbar-plasma6"
+PROJECT_NUMBER         = 0.2.16
+PROJECT_BRIEF          = "KDE Plasma 6 用 UIM ツールバーアプレット"
+
+# 出力先。HTML は docs/html/ に作られる
+OUTPUT_DIRECTORY       = docs
+CREATE_SUBDIRS         = NO
+
+# 読むファイル。C++ のヘッダと実装だけを対象にする
+INPUT                  = src
+FILE_PATTERNS          = *.h *.cpp
+RECURSIVE              = NO
+
+# ドキュメントの生成方法
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_XML           = NO
+
+# private なメンバ・関数も出すこと (このプロジェクトでは
+# private の接続処理や設定読み取りにもコメントを付けてあるため)。
+# static なものや、コメントの無いものも対象にする
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+EXTRACT_LOCAL_CLASSES  = NO
+HIDE_UNDOC_MEMBERS     = NO
+HIDE_UNDOC_CLASSES     = NO
+
+# \brief を書かなくても、コメントの最初の文を要約として扱う
+JAVADOC_AUTOBRIEF      = YES
+# Qt 形式の /*! ... */ コメントも同じように扱う
+QT_AUTOBRIEF           = YES
+
+# 警告は出すが、欠けている項目で止まらないようにする
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES

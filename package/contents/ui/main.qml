@@ -35,10 +35,24 @@ PlasmoidItem {
 
     // ポップアップに表示する branch。-1 は全 branch。
     // パネルの branch ボタンを押すと、その branch だけを表示する。
+    // 具体的には、fullRepresentation の Repeater の model がこの値を
+    // 見て、指された branch だけを [branch] という 1要素の配列にして
+    // 表示する。-1 のときは uimHelper.branches をそのまま使う。
+    // 値が変わると Repeater が作り直され、ポップアップの中身が
+    // 入れ替わる。未接続時に "?" / "UIM" ボタンを押すと -1 になる。
     property int popupBranch: -1
 
-    // ポップアップの開閉。同じ branch のボタンなら閉じ、
-    // 違う branch なら表示する branch を切り替えて開く。
+    // ポップアップの開閉と、表示する branch の切り替え。
+    // パネルのボタン (状態ボタン、branch ボタン) から呼ばれる。
+    // 動作は次の通り:
+    //  - ポップアップが開いていて、同じ branch のボタンなら閉じる
+    //    (もう一度押すと閉じる、トグル動作)。
+    //  - 違う branch のボタンなら、popupBranch を切り替えて
+    //    開いたままにする (閉じて開き直すことはしない)。
+    //  - ポップアップが閉じていれば、popupBranch を設定して開く。
+    // branch には branch の index (0, 1, ...) を渡す。-1 は
+    // 全 branch (未接続時の "?" / "UIM" ボタンが使う)。
+    // 項目を選んでもポップアップは閉じない (選択は一覧の中で行う)。
     function togglePopup(branch) {
         if (root.expanded && root.popupBranch === branch) {
             root.expanded = false

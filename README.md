@@ -16,6 +16,45 @@ LXQt パネル用 `uim-toolbar-qt6-lxqtwidget` と同じ UIM の状態表示・
 
 ## 修正履歴
 
+- 0.2.16: qdoc6 の警告をさらに修正した。`QT_INSTALL_HEADERS` は
+  qdoc が自動で展開しないので、qdocconf の先頭で
+  `QT_INSTALL_HEADERS = /usr/include/qt6` と定義した (Plamo の
+  場所)。クラスのドキュメントに `\inmodule` を追加し、`\brief`
+  の末尾をピリオドにした。非公開関数 `resolveIconUrl()` への
+  `\sa` リンクは張れないので、`\c` によるコード参照に変えた。
+  動作の変更はない。
+- 0.2.15: qdoc6 で 13 個のプロパティが「Undocumented property」と
+  警告されたのを修正した。原因は、qdocconf に
+  `documentationinheaders = true` が無く、qdoc がヘッダーの
+  コメントを無視していたこと。あわせてプロパティのドキュメントで
+  `\property` を `\brief` より前に出すよう並べ替えた (qdoc の慣習)。
+  動作の変更はない。
+- 0.2.14: qdoc6 で出た警告を修正した。`\param` と `\return` は
+  qdoc のコマンドではなく Doxygen のものだったので、Qt の流儀に
+  従い引数は `\a`、戻り値は `Returns ...` と文章で書くようにした
+  (初版の説明が誤っていた)。qdocconf に `includepaths` (Qt の
+  ヘッダーと /usr/include) と `moduleheader = uimhelper.h` を追加
+  し、無名名前空間の内部関数 pixmapSearchDirs のドキュメントは
+  通常のコメントにした。動作の変更はない。
+- 0.2.13: ドキュメントの生成を Doxygen から qdoc6 に切り替えた。
+  コメントを qdoc 形式 (`/*! ... */` に `\class` / `\property` /
+  `\param` / `\return` など) に整え、`uim-toolbar-plasma6.qdocconf`
+  を追加した (`qdoc6 uim-toolbar-plasma6.qdocconf` で HTML を生成)。
+  Doxyfile は残してあり、同じコメントで Doxygen も使える。
+  動作の変更はない。
+- 0.2.12: 全ての関数・クラスに Doxygen 形式の詳細コメントを
+  付けた (Qt/C++ でドキュメントを作る標準的な書き方)。
+  `doxygen Doxyfile` で HTML のドキュメントを作れる。
+  ユーザーの追加コメント (QString と Q_UNUSED の説明) も
+  取り込んだ。なお、受け取ったファイルは 0.2.10 だったため、
+  0.2.11 の rebuild.sh は残してある。動作の変更はない。
+- 0.2.11: 再ビルド用の `rebuild.sh` を追加。構成 → ビルド →
+  インストール → plasmashell 再起動を 1コマンドでやる
+  (`./rebuild.sh`)。`--clean` で build を消して最初から、
+  `--uninstall` でインストール済みファイルの削除だけ、
+  `--no-restart` で再起動なし。インストール先は既定で /usr。
+  アプレット本体の動作は 0.2.10 と同じ。
+
 - 0.2.10: アンインストール用のターゲットを追加
   (`cmake --build build --target uninstall`、/usr に入れた
   場合は sudo)。CMake に uninstall は標準で無いため、
@@ -134,6 +173,17 @@ tr '\0' '\n' < /proc/"$(pgrep -x plasmashell | head -1)"/environ \
 
 ## 再インストール（更新時）
 
+毎回の手順を 1コマンドにまとめた `rebuild.sh` があります：
+
+```sh
+./rebuild.sh            # 構成 (初回のみ) → ビルド → インストール → 再起動
+./rebuild.sh --clean    # build を消して最初から構成し直す
+./rebuild.sh --uninstall # インストール済みファイルを消すだけ
+./rebuild.sh --no-restart # 再起動だけしない
+```
+
+手でやる場合は今まで通り：
+
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_INSTALL_PREFIX=/usr   # /usr に入れた場合
@@ -172,6 +222,56 @@ sudo cmake --build build --target uninstall
 `install_manifest.txt` (build ディレクトリ内) を読んで消すので、
 build ディレクトリを消してしまうと使えなくなります。
 その場合はインストール先のディレクトリを手で消してください。
+
+## ドキュメントの生成 (qdoc6)
+
+C++ の関数・クラスには、Qt のドキュメント生成ツール qdoc 用の
+コメント (`/*! ... */` に `\brief` / `\a` / `Returns ...` など)
+を付けてあります。qdoc は Qt 6 の Qt Tools (qttools) に含まれて
+いて、Plamo Linux で Qt 6 の開発環境を入れていれば一緒に入って
+いるはずです。まずあるか確認します：
+
+```sh
+which qdoc6
+qdoc6 --version
+```
+
+なければ Qt 6 のツール一式を入れてください。なお qdoc は C++ の
+解析に libclang を使うので、qdoc6 が libclang の不足で動かない
+場合は clang を入れてください。
+
+ドキュメントを作るには、プロジェクトのトップで次を実行します：
+
+```sh
+qdoc6 uim-toolbar-plasma6.qdocconf
+xdg-open docs/qdoc/index.html
+```
+
+出力は `docs/qdoc/` に HTML で作られます。qdoc は実行のたびに
+出力先を作り直すので、Doxygen の出力 (`docs/html`) とは別にして
+あります。
+
+コメントの書き方は Qt の流儀に従っています：ドキュメントは
+宣言のあるヘッダ (`src/uimhelper.h`) が中心で、実装
+(`src/uimhelper.cpp`) のコメントは実装を読むときの説明です。
+クラスには `\class`、プロパティには `\property` を付けてあり、
+関数の引数は `\a`、戻り値は `Returns ...` と文章で書いてあります。
+(注: `\param` や `\return` は qdoc のコマンドではなく Doxygen
+のものなので使えない。初版で誤って使っていたのを修正した。)
+設定ファイルでは、ドキュメントがヘッダーにあるので
+`documentationinheaders = true` を指定してある (これが無いと qdoc
+はヘッダーのコメントを無視し、プロパティが「Undocumented
+property」と警告される)。また、qdoc が C++ を解析するための
+インクルードパス (`includepaths`、Qt のヘッダーと /usr/include)
+とモジュールヘッダー (`moduleheader = uimhelper.h`) も指定して
+ある。Qt のヘッダーの場所は qdocconf の先頭で
+`QT_INSTALL_HEADERS = /usr/include/qt6` と定義してある (Plamo
+の場所。qdoc は `$QT_INSTALL_HEADERS` を自動では展開しない)。
+Qt が別の場所にある場合は、この行のパスを書き換えること。
+場所は `qmake6 -query QT_INSTALL_HEADERS` で確認できる。
+なお、Doxygen でも (qdoc 専用の `\class` / `\property` には警告が
+出るが) 出力は作れるので、Doxyfile (`doxygen Doxyfile`) は
+残してある。
 
 ## できること
 

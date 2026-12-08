@@ -1,13 +1,18 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * UimHelper の実装。プロトコルの詳細は uimhelper.h の説明を参照。
+ * UimHelper クラスの実装。プロトコルの詳細は uimhelper.h を参照。
  *
- * 注意: ここでは uim のソースツリーを一切使わない。
- * インストール済み libuim の公開ヘッダ (uim/uim.h, uim/uim-helper.h)
- * は、ソケットの場所 (uim_helper_get_pathname) と
- * 設定の読み込み直し (uim_prop_reload_configs) にだけ使う。
- * 接続そのものは QLocalSocket で行う。
- * LXQt 版のように extern/uim を configure してビルドする必要はない。
+ *  \note ここでは uim のソースツリーを一切使わない。
+ *  インストール済み libuim の公開ヘッダ (uim/uim.h, uim/uim-helper.h)
+ *  は、ソケットの場所 (uim_helper_get_pathname) と
+ *  設定の読み込み直し (uim_prop_reload_configs) にだけ使う。
+ *  接続そのものは QLocalSocket で行う。
+ *  LXQt 版のように extern/uim を configure してビルドする必要はない。
+ *
+ *  \note ドキュメント用のコメント (Doxygen 形式) は、関数の宣言がある
+ *  uimhelper.h に付けてある。このファイルのコメントは、実装を読む
+ *  ときの説明が中心。ヘッダに宣言が無いもの (無名名前空間の
+ *  ヘルパー関数) だけ、ここに Doxygen コメントを付けてある。
  */
 
 #include "uimhelper.h"
@@ -33,8 +38,21 @@ namespace
 {
 constexpr int kReconnectIntervalMs = 5000;
 
-// uim の pixmaps が置かれている候補。ディストリビューションで
-// パスが違うので、見つかるまで順に探す。
+/* uim の pixmaps が置かれている候補ディレクトリの一覧を作る。
+ * (無名名前空間にある内部ヘルパーのため、qdoc のドキュメント対象外。
+ *  ここは通常のコメントにしてある)
+ *
+ *  ディストリビューションでパスが違うので、見つかるまで順に探す。
+ *  順序は次の通り:
+ *  - 環境変数 UIM_PIXMAPSDIR (指定されていれば)
+ *  - /usr/share/uim/pixmaps
+ *  - /usr/local/share/uim/pixmaps
+ *  - /usr/share/pixmaps
+ *  - XDG_DATA_DIRS 配下の uim/pixmaps (例: ~/.local/share/uim/pixmaps)
+ *
+ *  重複は除く。resolveIconUrl() がこの一覧の順に探す。
+ *  戻り値は候補ディレクトリの一覧。
+ */
 QStringList pixmapSearchDirs()
 {
     QStringList dirs;
@@ -180,7 +198,7 @@ void UimHelper::reloadToolbarSettings()
     const QString path = QDir::homePath()
         + QStringLiteral("/.uim.d/customs/custom-toolbar.scm");
     QFile file(path);
-    QString content;
+    QString content;	// char *と違い、長さ0の空文字列(QStringオブジェクト)となる
     if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         content = QString::fromUtf8(file.readAll());
     }
@@ -244,7 +262,7 @@ void UimHelper::watchToolbarSettingsFile()
 
 void UimHelper::onToolbarSettingsChanged(const QString &path)
 {
-    Q_UNUSED(path);
+    Q_UNUSED(path);	// path はこの関数中で使わない(警告防止)
     // 監視が外れていたら張り直す (置き換え保存をすると
     // ファイルの監視が外れることがあるため)。
     watchToolbarSettingsFile();
