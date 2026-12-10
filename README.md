@@ -16,6 +16,11 @@ LXQt パネル用 `uim-toolbar-qt6-lxqtwidget` と同じ UIM の状態表示・
 
 ## 修正履歴
 
+- 0.2.20: README と qdocconf の説明を修正した。`docs/qdoc/index.html`
+  を開くよう書いてあったが、qdoc はこのプロジェクトでは index.html
+  を作らない (トップページが定義されていないため)。入口はクラスの
+  ページ `docs/qdoc/uimhelper.html` なので、そちらを開くよう直した。
+  動作の変更はない。
 - 0.2.19: 非公開メンバーも文書化するようにした。qdocconf に
   `includeprivate = true` を追加し、`onReconnectTimeout()` などの
   非公開スロットや内部ヘルパー関数もドキュメントに出るようにした。
@@ -258,10 +263,13 @@ qdoc6 --version
 
 ```sh
 qdoc6 uim-toolbar-plasma6.qdocconf
-xdg-open docs/qdoc/index.html
+xdg-open docs/qdoc/uimhelper.html
 ```
 
-出力は `docs/qdoc/` に HTML で作られます。qdoc は実行のたびに
+出力は `docs/qdoc/` に HTML で作られます。なお、qdoc はこの
+プロジェクトでは `index.html` を作りません (トップページを定義
+していないため)。入口はクラスのページ `docs/qdoc/uimhelper.html`
+です。qdoc は実行のたびに
 出力先を作り直すので、Doxygen の出力 (`docs/html`) とは別にして
 あります。
 

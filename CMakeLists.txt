@@ -8,7 +8,7 @@
 # uim のソースツリーは不要で、インストール済みの libuim にリンクします。
 
 cmake_minimum_required(VERSION 3.20)
-project(uim-toolbar-plasma6 VERSION 0.2.19 LANGUAGES CXX)
+project(uim-toolbar-plasma6 VERSION 0.2.20 LANGUAGES CXX)
 
 set(PROJECT_ID "io.github.hanaguro.uimtoolbar")
 set(QML_URI "io.github.hanaguro.uimtoolbar")

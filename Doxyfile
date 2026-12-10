@@ -21,7 +21,7 @@
 
 # プロジェクト名とバージョン (ドキュメントの表題に出る)
 PROJECT_NAME           = "uim-toolbar-plasma6"
-PROJECT_NUMBER         = 0.2.19
+PROJECT_NUMBER         = 0.2.20
 PROJECT_BRIEF          = "KDE Plasma 6 用 UIM ツールバーアプレット"
 
 # 出力先。HTML は docs/html/ に作られる
