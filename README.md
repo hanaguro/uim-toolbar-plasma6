@@ -16,6 +16,20 @@ LXQt パネル用 `uim-toolbar-qt6-lxqtwidget` と同じ UIM の状態表示・
 
 ## 修正履歴
 
+- 0.2.19: 非公開メンバーも文書化するようにした。qdocconf に
+  `includeprivate = true` を追加し、`onReconnectTimeout()` などの
+  非公開スロットや内部ヘルパー関数もドキュメントに出るようにした。
+  動作の変更はない。
+- 0.2.18: qdoc6 の警告をさらに修正した。`resolveIconUrl()` の
+  ドキュメントに残っていた `\sa isDarkBackground()` は、0.2.16 で
+  直した `\sa resolveIconUrl()` と同じ理由 (非公開関数は qdoc が
+  文書化せずリンクが張れない) で警告になるので、`\c` による
+  コード参照に変えた。動作の変更はない。
+- 0.2.17: 箇条書きを qdoc の書き方に直した。`-#` や `-` は Doxygen
+  の記法で、qdoc ではそのまま文字として出てしまうため、番号付き
+  リストは `\list 1` / `\li` / `\endlist`、箇条書きは `\list` /
+  `\li` / `\endlist` に書き換えた (クラスの役割 3つ、branches の
+  鍵一覧、メッセージ種別、行の形式)。動作の変更はない。
 - 0.2.16: qdoc6 の警告をさらに修正した。`QT_INSTALL_HEADERS` は
   qdoc が自動で展開しないので、qdocconf の先頭で
   `QT_INSTALL_HEADERS = /usr/include/qt6` と定義した (Plamo の
@@ -258,10 +272,15 @@ xdg-open docs/qdoc/index.html
 関数の引数は `\a`、戻り値は `Returns ...` と文章で書いてあります。
 (注: `\param` や `\return` は qdoc のコマンドではなく Doxygen
 のものなので使えない。初版で誤って使っていたのを修正した。)
+箇条書きは `\list` / `\li` / `\endlist` で書く (番号付きは
+`\list 1`)。Doxygen の `-` / `-#` は qdoc ではそのまま文字と
+して出てしまう。
 設定ファイルでは、ドキュメントがヘッダーにあるので
 `documentationinheaders = true` を指定してある (これが無いと qdoc
 はヘッダーのコメントを無視し、プロパティが「Undocumented
-property」と警告される)。また、qdoc が C++ を解析するための
+property」と警告される)。非公開メンバーも文書化するため
+`includeprivate = true` も指定してある。既定では qdoc は公開 API
+だけを文書化する。また、qdoc が C++ を解析するための
 インクルードパス (`includepaths`、Qt のヘッダーと /usr/include)
 とモジュールヘッダー (`moduleheader = uimhelper.h`) も指定して
 ある。Qt のヘッダーの場所は qdocconf の先頭で

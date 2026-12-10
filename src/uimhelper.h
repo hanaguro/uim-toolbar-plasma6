@@ -59,12 +59,14 @@
  * \brief uim-helper-server と話す C++ モデル。QML (Plasmoid) から使う.
  *
  * 役割は3つだけに絞ってある。
- * -# uim-helper-server への接続を保ち、prop list (入力メソッド /
- *    入力モードの一覧) を QML が読める形 (QVariantList) で持つ。
- * -# 項目の選択 (prop_activate) やヘルパーアプリの起動といった
- *    操作を QML から呼べるスロットとして出す。
- * -# uim-pref のツールバー設定を読み、パネル末尾のツールボタン
- *    (設定・辞書など) の表示・非表示を決める。
+ * \list 1
+ *  \li uim-helper-server への接続を保ち、prop list (入力メソッド /
+ *     入力モードの一覧) を QML が読める形 (QVariantList) で持つ。
+ *  \li 項目の選択 (prop_activate) やヘルパーアプリの起動といった
+ *     操作を QML から呼べるスロットとして出す。
+ *  \li uim-pref のツールバー設定を読み、パネル末尾のツールボタン
+ *     (設定・辞書など) の表示・非表示を決める。
+ * \endlist
  *
  * 表示そのものは一切行わない。QML 側がこのクラスのプロパティを
  * 読んで描画する。QWidget は使わない (Plasma 6 には QtWidgets の
@@ -117,16 +119,20 @@ class UimHelper : public QObject
      *  \brief branch / leaf の一覧。QML の ListView / Repeater が読む。
      *
      *  各 branch は QVariantMap で、次の鍵を持つ:
-     *  - \c iconId : uim のアイコン ID (例: "skk", "anthy")
-     *  - \c label : パネルに表示する文字 (例: "あ", "A")
-     *  - \c tooltip : ツールチップ
-     *  - \c iconUrl : 解決済みのアイコン画像 URL (無ければ空文字)
-     *  - \c leaves : leaf の QVariantList。各 leaf は次の鍵を持つ:
-     *    - \c id : leaf の ID
-     *    - \c label : 一覧に表示する文字
-     *    - \c tooltip : ツールチップ
-     *    - \c command : 選択時に送る prop_activate の引数
-     *    - \c checked : 現在選択中かどうか
+     *  \list
+     *  \li \c iconId : uim のアイコン ID (例: "skk", "anthy")
+     *  \li \c label : パネルに表示する文字 (例: "あ", "A")
+     *  \li \c tooltip : ツールチップ
+     *  \li \c iconUrl : 解決済みのアイコン画像 URL (無ければ空文字)
+     *  \li \c leaves : leaf の QVariantList。各 leaf は次の鍵を持つ:
+     *  \list
+     *  \li \c id : leaf の ID
+     *  \li \c label : 一覧に表示する文字
+     *  \li \c tooltip : ツールチップ
+     *  \li \c command : 選択時に送る prop_activate の引数
+     *  \li \c checked : 現在選択中かどうか
+     *  \endlist
+     *  \endlist
      */
     Q_PROPERTY(QVariantList branches READ branches NOTIFY branchesChanged)
     /*!
@@ -459,9 +465,11 @@ private:
     /*! \brief サーバからのメッセージ 1つを解釈する。
      *
      *  先頭行で種類を分ける:
-     *  - \c prop_list_update : applyPropList() で一覧に反映する。
-     *  - \c custom_reload_notify : uim_prop_reload_configs() と
+     *  \list
+     *  \li \c prop_list_update : applyPropList() で一覧に反映する。
+     *  \li \c custom_reload_notify : uim_prop_reload_configs() と
      *    reloadToolbarSettings() で設定を読み直し、一覧を要求し直す。
+     *  \endlist
      *  それ以外は無視する。
      *
      *  引数 \a message は デコード済みのメッセージ全文。
@@ -471,9 +479,11 @@ private:
     /*! \brief prop_list_update の各行を解析して m_branches を作る。
      *
      *  行の形式 (タブ区切り):
-     *  - branch: branch、<icon id>、<label>、<tooltip> (タブ区切り)
-     *  - leaf: leaf、<id>、(未使用)、<label>、
+     *  \list
+     *  \li branch: branch、<icon id>、<label>、<tooltip> (タブ区切り)
+     *  \li leaf: leaf、<id>、(未使用)、<label>、
      *    <tooltip>、<command>、[ * (現在選択中)] (タブ区切り)
+     *  \endlist
      *
      *  leaf は直前の branch に属する。解析できたら m_branches を
      *  置き換え、branchesChanged と stateChanged を出す。
@@ -523,7 +533,7 @@ private:
      *
      *  引数 \a iconId は uim のアイコン ID (例: "skk")。
      *  Returns 画像の file:// URL。見つからなければ空文字。
-     *  \sa isDarkBackground()
+     *  背景が暗いかどうかの判定は \c isDarkBackground() が行う。
      */
     QString resolveIconUrl(const QString &iconId) const;
 

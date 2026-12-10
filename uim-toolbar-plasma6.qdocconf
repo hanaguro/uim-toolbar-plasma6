@@ -18,7 +18,7 @@
 # プロジェクト名と説明 (ドキュメントの表題に出る)
 project = uim-toolbar-plasma6
 description = KDE Plasma 6 用 UIM ツールバーアプレット
-version = 0.2.16
+version = 0.2.19
 
 # ソースとヘッダのある場所 (このファイルからの相対パス)
 sourcedirs = src
@@ -38,6 +38,12 @@ outputformats = HTML
 # ヘッダーのコメントを無視し、プロパティが「Undocumented property」
 # と警告される (既定では .cpp のコメントだけを読む)。
 documentationinheaders = true
+
+# 非公開 (private) メンバーも文書化する。既定では qdoc は公開 API
+# だけを文書化し、非公開の関数・スロット・メンバー変数は、コメントが
+# あっても出力しない。このプロジェクトはクラス 1つが実装の全体なので、
+# 非公開メンバーも含めて文書化する。
+includeprivate = true
 
 # Qt のヘッダーディレクトリ。Plamo Linux では /usr/include/qt6。
 # qdoc は $QT_INSTALL_HEADERS を自動では展開しないので、ここで

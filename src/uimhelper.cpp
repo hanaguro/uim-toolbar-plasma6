@@ -330,6 +330,10 @@ QStringList UimHelper::candidateSocketPaths() const
     //    plasmashell の XDG_RUNTIME_DIR が空・別値でも、
     //    サーバはたいていここで待っている。
     paths << QStringLiteral("/run/user/%1/uim/socket/uim-helper").arg(::getuid());
+    // arg() -> QString のメンバ関数で、文字列内の %1 を引数で渡された値に置き換えた新しい QString を返す
+    // ::getuid() -> 先頭に付いている ::（グローバルスコープ解決演算子）は、
+    // 「クラス内のメンバ関数ではなく、C言語のグローバル名前空間にある標準関数 getuid() を
+    // 確実に呼び出す」という意味を明示するC++の慣習
 
     // 3. $XDG_RUNTIME_DIR/uim/socket/uim-helper (明示)
     const QString xdgRuntime = qEnvironmentVariable("XDG_RUNTIME_DIR");
@@ -471,6 +475,7 @@ void UimHelper::onSocketReadyRead()
     // メッセージは "\n\n" で区切られる。
     int end = -1;
     while ((end = m_readBuffer.indexOf("\n\n")) >= 0) {
+	// m_readBufferの先頭からend + 2までをコピーして切り出す
         const QByteArray raw = m_readBuffer.left(end + 2);
         m_readBuffer.remove(0, end + 2);
 
@@ -479,6 +484,7 @@ void UimHelper::onSocketReadyRead()
         QString message;
         const QList<QByteArray> headLines = raw.split('\n');
         QString charset = QStringLiteral("UTF-8");
+	// charset=の行は2行目になると決めうちで問題ない
         if (headLines.size() > 1 && headLines.at(1).startsWith("charset=")) {
             charset = QString::fromLatin1(headLines.at(1).mid(8)).trimmed();
         }
@@ -507,6 +513,9 @@ void UimHelper::sendRaw(const QByteArray &message)
 void UimHelper::requestPropList()
 {
     sendRaw("prop_list_get\n\n");
+    // uim-helper プロトコルは、複数行にわたるテキストデータをやり取りするため、
+    // 「空行（連続する2つの改行 \n\n）を1つのメッセージの終わり（終端記号）とみなす」という
+    // 仕様になっている
 }
 
 void UimHelper::parseHelperMessage(const QString &message)
