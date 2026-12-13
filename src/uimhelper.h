@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+// vim: set ts=4 sw=4 et:
 /*
  * UimHelper クラスの宣言。uim-helper-server と話す C++ モデル。
  *

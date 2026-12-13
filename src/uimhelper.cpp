@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+// vim: set ts=4 sw=4 et:
 /*
  * UimHelper クラスの実装。プロトコルの詳細は uimhelper.h を参照。
  *
@@ -393,6 +394,12 @@ void UimHelper::tryNextCandidate()
 
 void UimHelper::scheduleNextCandidate(int delayMs)
 {
+    // 第1引数（delayMs）： 待機時間（ミリ秒）
+    // 第2引数（this：コンテキストオブジェクト）： タイマーの寿命を 
+    //   UimHelper インスタンス自身に紐づけます。もし待機時間（delayMs）が経過する前に 
+    //   UimHelper オブジェクトが破棄（終了）された場合、Qt が自動的にこのタイマーをキャンセルし、
+    //   破棄済みオブジェクトへの不正アクセス（ダングリングポインタによるクラッシュ）を防ぐ
+    // 第3引数（[this]() { ... }：ラムダ式）： タイマー発火時に実行する処理
     QTimer::singleShot(delayMs, this, [this]() {
         ++m_candidateIndex;
         tryNextCandidate();
@@ -539,6 +546,8 @@ void UimHelper::applyPropList(const QStringList &lines)
 {
     QVariantList branches;
     for (const QString &line : lines) {
+	// prop_list_updateではツールバーに表示するボタンやメニュー項目のデータが
+	// タブ文字区切り(TSV形式)の1行テキストとして送られてくる
         const QStringList fields = line.split(u'\t', Qt::SkipEmptyParts);
         if (fields.isEmpty()) {
             continue;
@@ -568,10 +577,14 @@ void UimHelper::applyPropList(const QStringList &lines)
             leaf[QStringLiteral("command")] = fields.at(5);
             leaf[QStringLiteral("checked")] = fields.size() > 6 && fields.at(6) == QLatin1String("*");
 
+            // リストの末尾にある直近の branch をリストから抜き取り（削除して取得）、QVariantMap に変換
             QVariantMap branch = branches.takeLast().toMap();
+            // その中の "leaves" リストを取り出し("leaves"は残る)、新しい leaf を append
             QVariantList leaves = branch.value(QStringLiteral("leaves")).toList();
             leaves.append(leaf);
+            // branch["leaves"] = leaves: 更新したリストを branch に戻す(上書き更新)
             branch[QStringLiteral("leaves")] = leaves;
+            // 書き換え終わった branch を再び branches の末尾に戻す
             branches.append(branch);
         }
     }
@@ -612,6 +625,7 @@ QString UimHelper::resolveIconUrl(const QString &iconId) const
 
 bool UimHelper::isDarkBackground() const
 {
+    // qAppはplasmashell 自身の QGuiApplication インスタンスを指すマクロ
     const QGuiApplication *app = qApp;
     if (!app) {
         return false;
