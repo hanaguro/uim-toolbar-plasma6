@@ -270,6 +270,7 @@ void UimHelper::onToolbarSettingsChanged(const QString &path)
     // 書き込みの途中で読むと半端な内容になることがあるので、
     // 少し待ってから読み直す。
     QTimer::singleShot(300, this, [this]() {
+        // 300ms後に実行する予約だけをイベントキューにポンと投げて、0ミリ秒で即座に次の行へ進む
         reloadToolbarSettings();
         watchToolbarSettingsFile();
     });
@@ -330,11 +331,11 @@ QStringList UimHelper::candidateSocketPaths() const
     // 2. /run/user/<uid>/uim/socket/uim-helper
     //    plasmashell の XDG_RUNTIME_DIR が空・別値でも、
     //    サーバはたいていここで待っている。
-    paths << QStringLiteral("/run/user/%1/uim/socket/uim-helper").arg(::getuid());
     // arg() -> QString のメンバ関数で、文字列内の %1 を引数で渡された値に置き換えた新しい QString を返す
     // ::getuid() -> 先頭に付いている ::（グローバルスコープ解決演算子）は、
-    // 「クラス内のメンバ関数ではなく、C言語のグローバル名前空間にある標準関数 getuid() を
-    // 確実に呼び出す」という意味を明示するC++の慣習
+    //              「クラス内のメンバ関数ではなく、C言語のグローバル名前空間にある標準関数 getuid() を
+    //              確実に呼び出す」という意味を明示するC++の慣習
+    paths << QStringLiteral("/run/user/%1/uim/socket/uim-helper").arg(::getuid());
 
     // 3. $XDG_RUNTIME_DIR/uim/socket/uim-helper (明示)
     const QString xdgRuntime = qEnvironmentVariable("XDG_RUNTIME_DIR");

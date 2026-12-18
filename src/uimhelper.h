@@ -93,6 +93,9 @@ class UimHelper : public QObject
      *  \property UimHelper::connected
      *  \brief uim-helper-server に接続できているか。
      */
+    // connected: QML からは uimHelper.connected という bool 型プロパティとして見せる
+    // isConnected(): QML が値を読み取るときは、C++ の UimHelper::isConnected() を呼び出す
+    // connectedChanged(): m_connected が変化したときは、このシグナルで QML に再評価を通知する
     Q_PROPERTY(bool connected READ isConnected NOTIFY connectedChanged)
     /*!
      *  \property UimHelper::currentLabel
